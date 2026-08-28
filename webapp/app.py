@@ -1,7 +1,7 @@
 """OpenShift AI 3.4 벡터 저장소 3종 비교 챗 UI.
 
 브라우저에서 질의를 입력하면 pgvector / FAISS / Qdrant 3개 트랙에 동시에 검색을 날리고,
-각 트랙의 검색 결과를 근거로 Qwen2.5-3B-Instruct(vLLM)가 실제 답변까지 생성하는 RAG 데모.
+각 트랙의 검색 결과를 근거로 Qwen2.5-7B-Instruct-AWQ(vLLM)가 실제 답변까지 생성하는 RAG 데모.
 문서 적재는 scripts/ingest.py로 이미 끝난 상태를 전제로 같은 이름("support-docs-ko")의
 vector store를 찾아 재사용한다.
 """
@@ -18,8 +18,8 @@ from llama_stack_client import LlamaStackClient
 
 VECTOR_STORE_NAME = "support-docs-ko"
 # llama-stack은 /v1/chat/completions에서 provider_id로 접두된 전체 id를 요구한다
-# (짧은 이름 "qwen2.5-3b"만 넣으면 404 Model not found).
-MODEL_NAME = "vllm-inference/qwen2.5-3b"
+# (짧은 이름 "qwen2.5-7b"만 넣으면 404 Model not found).
+MODEL_NAME = "vllm-inference/qwen2.5-7b"
 
 TRACKS = {
     "pgvector": {"env": "PGVECTOR_LLS_URL", "label": "① pgvector", "modes": ["vector"]},
@@ -83,7 +83,7 @@ def format_results(results) -> list[dict]:
 
 
 def generate_answer(client: LlamaStackClient, query: str, results: list[dict]) -> tuple[str, float]:
-    """검색 결과 상위 몇 건을 근거로 Qwen2.5-3B-Instruct에게 답변을 생성시킨다."""
+    """검색 결과 상위 몇 건을 근거로 Qwen2.5-7B-Instruct-AWQ에게 답변을 생성시킨다."""
     context = "\n\n".join(f"[{r['filename']}] {r['text']}" for r in results[:3])
     prompt = (
         "다음은 고객지원 문서에서 검색된 내용입니다.\n\n"
@@ -212,7 +212,7 @@ INDEX_HTML = r"""
 </head>
 <body>
   <h1>벡터 저장소 3종 비교 — pgvector / FAISS / Qdrant</h1>
-  <div class="subtitle">같은 질의를 동시에 던져 검색 결과를 비교하고, 각 트랙이 검색된 문서를 근거로 Qwen2.5-3B가 생성한 실제 답변까지 보여줍니다 (생성 포함, 응답까지 최대 30초 정도 걸릴 수 있습니다).</div>
+  <div class="subtitle">같은 질의를 동시에 던져 검색 결과를 비교하고, 각 트랙이 검색된 문서를 근거로 Qwen2.5-7B(AWQ)가 생성한 실제 답변까지 보여줍니다 (생성 포함, 응답까지 최대 30초 정도 걸릴 수 있습니다).</div>
 
   <div class="search-bar">
     <input id="query" type="text" placeholder="예: 배송비 환불 규정이 궁금해요" />

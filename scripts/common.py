@@ -47,7 +47,14 @@ def ensure_vector_store(client: LlamaStackClient, name: str):
 
 def ingest_docs(client: LlamaStackClient, vector_store_id: str, docs: list[tuple[str, str]]) -> float:
     """문서들을 업로드하고 vector store에 첨부(자동 청킹+임베딩)한다. 인덱싱 완료까지 대기 후
-    총 소요 시간(초)을 반환한다."""
+    총 소요 시간(초)을 반환한다. 이미 문서 수만큼 적재돼 있으면(재실행) 중복 업로드를 건너뛴다 —
+    file_counts 체크 없이 매번 업로드하면 재실행할 때마다 같은 문서가 중복 적재돼 검색 품질이
+    떨어진다."""
+    existing = client.vector_stores.retrieve(vector_store_id)
+    if existing.file_counts.completed >= len(docs):
+        print(f"  이미 {existing.file_counts.completed}건 적재되어 있어 건너뜁니다 (재실행 감지).")
+        return 0.0
+
     start = time.time()
     for filename, content in docs:
         file_obj = client.files.create(

@@ -10,6 +10,7 @@ echo "==> ConfigMap: 데모 스크립트"
 oc create configmap demo-scripts -n "$NS" \
   --from-file=common.py --from-file=ingest.py --from-file=demo_pgvector.py \
   --from-file=demo_faiss.py --from-file=demo_qdrant.py --from-file=compare_report.py \
+  --from-file=eval_ragas.py \
   --from-file=requirements.txt \
   --dry-run=client -o yaml | oc apply -f -
 
@@ -62,6 +63,7 @@ spec:
               echo "### demo_faiss ###"; python demo_faiss.py
               echo "### demo_qdrant ###"; python demo_qdrant.py
               echo "### compare_report ###"; python compare_report.py
+              echo "### eval_ragas ###"; python eval_ragas.py
           env:
             - {name: DOCS_DIR, value: /data/docs}
             - {name: PGVECTOR_LLS_URL, value: "$PGVECTOR_URL"}
@@ -88,7 +90,8 @@ spec:
 EOF
 
 echo "==> Job 완료 대기"
-oc wait --for=condition=complete job/demo-runner -n "$NS" --timeout=900s || true
+# eval_ragas.py가 트랙당 10문항 x LLM-as-judge 4메트릭을 계산하므로 900s로는 부족할 수 있어 늘림.
+oc wait --for=condition=complete job/demo-runner -n "$NS" --timeout=1800s || true
 
 echo "==> 로그"
 oc logs job/demo-runner -n "$NS" --tail=-1

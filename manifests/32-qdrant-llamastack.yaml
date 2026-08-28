@@ -41,6 +41,11 @@ spec:
         - name: EMBEDDING_PROVIDER
           value: "sentence-transformers"
 
+        # Ragas 인라인 평가(Faithfulness/Answer Relevancy/Context Precision·Recall) 활성화 —
+        # 값이 비어 있으면 provider 자체가 등록되지 않는다(rh-dev distribution의 run.yaml 참고).
+        - name: TRUSTYAI_EMBEDDING_MODEL
+          value: "sentence-transformers/nomic-ai/nomic-embed-text-v1.5"
+
         # ③ Qdrant 벡터 저장소 활성화 (remote-only, Technology Preview)
         # 주의 1: 서비스 이름이 "qdrant"이면 쿠버네티스가 자동으로 QDRANT_PORT=tcp://<ip>:6333 형태의
         # Docker-links 스타일 환경변수를 주입해 run.yaml의 ${env.QDRANT_PORT}(정수 기대)와 충돌하므로
